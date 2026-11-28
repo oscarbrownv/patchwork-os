@@ -7,7 +7,7 @@ license: Apache-2.0
 
 # Patchwork-OS Canonical Skill Skeleton Procedures (skills/pwos-*)
 
-This directory contains the 40 generalized, host-agnostic, runtime-agnostic Markdown skeleton procedures (SKILL.md) under the default pwos-* namespace (which can be dynamically re-prefixed to `<custom-prefix>-*` or unprefixed during [pwos-setup](pwos-setup/SKILL.md)). Each procedure governs agnostic initialization/rebranding, epistemic inquiry, requirement extraction, starter-boost-kit persona setup, adversarial design smelting, root-cause debugging, empirical TDD/STDD build order, MPT:N orchestration, compliance-aware inter-runtime dispatch, session continuity, progressive MCP-to-CLI bridging, browser VLA verification, instruction-budget harness auditing, and 4-stage FRR reverse engineering.
+This directory contains 40 core generalized, host-agnostic, runtime-agnostic Markdown skeleton procedures (SKILL.md) under the default pwos-* namespace (which can be dynamically re-prefixed to `<custom-prefix>-*` or unprefixed during [pwos-setup](pwos-setup/SKILL.md)). Each procedure governs agnostic initialization/rebranding, epistemic inquiry, requirement extraction, starter-boost-kit persona setup, adversarial design smelting, root-cause debugging, empirical TDD/STDD build order, MPT:N orchestration, compliance-aware inter-runtime dispatch, session continuity, progressive MCP-to-CLI bridging, browser VLA verification, instruction-budget harness auditing, and 4-stage FRR reverse engineering. The directory also holds 1 optional explicit-invocation procedure, [pwos-ambition](pwos-ambition/SKILL.md), for bounded evidence-bound ambition briefing; it is not part of the core set, of setup or of any automatic pipeline.
 
 | Canonical Skill ID | Short Alias | Tier | Category | Canonical Skeleton Procedure |
 | :--- | :--- | :--- | :--- | :--- |
@@ -20,7 +20,7 @@ This directory contains the 40 generalized, host-agnostic, runtime-agnostic Mark
 | pwos-systematic-debugging | systematic-debugging | tier-2-methodology-shim | debugging-and-remediation | [pwos-systematic-debugging/SKILL.md](pwos-systematic-debugging/SKILL.md) |
 | pwos-tdd | tdd | tier-2-methodology-shim | build-discipline | [pwos-tdd/SKILL.md](pwos-tdd/SKILL.md) |
 | pwos-stdd | stdd | tier-3-high-order-lifecycle | autonomous-lifecycle | [pwos-stdd/SKILL.md](pwos-stdd/SKILL.md) |
-| pwos-fable-mode | fable-mode | tier-2-methodology-shim | governance-and-verification | [pwos-fable-mode/SKILL.md](pwos-fable-mode/SKILL.md) |
+| pwos-evidence-gates | evidence-gates | tier-2-methodology-shim | governance-and-verification | [pwos-evidence-gates/SKILL.md](pwos-evidence-gates/SKILL.md) |
 | pwos-wfc | wfc | tier-3-high-order-lifecycle | orchestration-and-synthesis | [pwos-wfc/SKILL.md](pwos-wfc/SKILL.md) |
 | pwos-runtime-dispatch | runtime-dispatch | tier-1-execution-gate | cross-runtime-orchestration | [pwos-runtime-dispatch/SKILL.md](pwos-runtime-dispatch/SKILL.md) |
 | pwos-deploy-cli | deploy-cli | tier-3-high-order-lifecycle | cross-runtime-dispatch | [pwos-deploy-cli/SKILL.md](pwos-deploy-cli/SKILL.md) |
@@ -52,6 +52,7 @@ This directory contains the 40 generalized, host-agnostic, runtime-agnostic Mark
 | pwos-session-ownership | session-ownership | tier-2-methodology-shim | sessions-and-leases | [pwos-session-ownership/SKILL.md](pwos-session-ownership/SKILL.md) |
 | pwos-skill-authoring | skill-authoring | tier-2-methodology-shim | skills-and-packages | [pwos-skill-authoring/SKILL.md](pwos-skill-authoring/SKILL.md) |
 | pwos-workflow-router | workflow-router | tier-2-methodology-shim | routing-and-orchestration | [pwos-workflow-router/SKILL.md](pwos-workflow-router/SKILL.md) |
+| pwos-ambition | ambition | tier-1-epistemic-gate | bounded-ambition-briefing | [pwos-ambition/SKILL.md](pwos-ambition/SKILL.md) |
 
 ## Portable Infrastructure Profile
 
@@ -64,6 +65,7 @@ These are procedures and schema sketches for independent implementations.
 
 1. **Initialization, Discovery & Persona Setup**: [pwos-setup](pwos-setup/SKILL.md) -> [pwos-grilling](pwos-grilling/SKILL.md) -> [pwos-quarry](pwos-quarry/SKILL.md) -> [pwos-deconstruct](pwos-deconstruct/SKILL.md) -> [pwos-persona-agent](pwos-persona-agent/SKILL.md)
 2. **Adversarial Design Smelting & Harness Audit**: [pwos-crucible](pwos-crucible/SKILL.md) + [pwos-harness-audit](pwos-harness-audit/SKILL.md)
-3. **Multi-Persona Orchestration & Compliance-Aware Inter-Runtime Dispatch**: [pwos-wfc](pwos-wfc/SKILL.md) + [pwos-runtime-dispatch](pwos-runtime-dispatch/SKILL.md) ([pwos-deploy-cli](pwos-deploy-cli/SKILL.md)) + [pwos-fable-mode](pwos-fable-mode/SKILL.md)
+3. **Multi-Persona Orchestration & Compliance-Aware Inter-Runtime Dispatch**: [pwos-wfc](pwos-wfc/SKILL.md) + [pwos-runtime-dispatch](pwos-runtime-dispatch/SKILL.md) ([pwos-deploy-cli](pwos-deploy-cli/SKILL.md)) + [pwos-evidence-gates](pwos-evidence-gates/SKILL.md)
 4. **Implementation, Progressive MCP Bridge & Browser VLA**: [pwos-stdd](pwos-stdd/SKILL.md) -> [pwos-tdd](pwos-tdd/SKILL.md) / [pwos-systematic-debugging](pwos-systematic-debugging/SKILL.md) + [pwos-mcp-bridge](pwos-mcp-bridge/SKILL.md) + [pwos-browser-vla](pwos-browser-vla/SKILL.md)
 5. **Session Continuity, Terminal Messaging & Round-Trip Verification**: [pwos-session-lifecycle](pwos-session-lifecycle/SKILL.md) + [pwos-terminal-messaging](pwos-terminal-messaging/SKILL.md) + [pwos-rea](pwos-rea/SKILL.md)
+6. **Optional Bounded Ambition Brief (explicit invocation only)**: workflow and graph evidence first (see [pwos-deconstruct](pwos-deconstruct/SKILL.md)), then [pwos-ambition](pwos-ambition/SKILL.md), then an independent judge outside the brief; never part of setup or an automatic pipeline.

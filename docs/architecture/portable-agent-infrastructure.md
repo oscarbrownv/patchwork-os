@@ -41,13 +41,12 @@ and the next task retrieves the lesson only after verifying its premises.
 ## Hub and Spoke Model
 
 ```mermaid
-flowchart LR
-    Hub[Hub: identity, schemas, links, provenance, policy]
-    Hub -->|query credit: subject scope version expiry| SpokeA[Spoke: domain state]
-    Hub -->|query credit| SpokeB[Spoke: task and session state]
-    SpokeA -->|observation| Hub
-    SpokeB -->|decision and evidence| Hub
-    SpokeA -->|next use| Next[Next task: premises verified]
+flowchart TD
+  Hub["Hub: identity, schemas, policy"] --> SpokeA["Spoke: domain state"]
+  Hub --> SpokeB["Spoke: task & session state"]
+  SpokeA -->|"observation"| Hub
+  SpokeB -->|"decision & evidence"| Hub
+  SpokeA -->|"next use"| Next["Next task: premises verified"]
 ```
 
 ### Node Types
@@ -63,14 +62,13 @@ link carries source, scope, visibility, recorded date, and validity dates.
 ## Execution Feedback Loop
 
 ```mermaid
-flowchart LR
-    Discover[Discover capability]
-    Bind[Bind owner and scope]
-    Execute[Execute bounded step]
-    Observe[Observe actual result]
-    Decide[Disposition by judge]
-    Retain[Retain or retire]
-    Discover --> Bind --> Execute --> Observe --> Decide --> Retain --> Discover
+flowchart TD
+  Discover["Discover capability"] --> Bind["Bind owner and scope"]
+  Bind --> Execute["Execute bounded step"]
+  Execute --> Observe["Observe actual result"]
+  Observe --> Decide["Disposition by judge"]
+  Decide --> Retain["Retain or retire"]
+  Retain --> Discover
 ```
 
 ## Worked Generic Example

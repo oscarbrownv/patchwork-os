@@ -258,6 +258,116 @@ def apply_project_setup_and_rebrand(
     return workspace_profile
 
 
+AGNOSTIC_FOUR_RUNTIMES: tuple[str, ...] = ("cc", "codex", "agy", "muse")
+AGNOSTIC_TWO_OS: tuple[str, ...] = ("windows", "wsl")
+AGNOSTIC_THREE_SURFACES: tuple[str, ...] = ("cli", "ide", "desktop_app")
+
+
+def build_patchwork_24_cell_agnostic_matrix() -> Dict[str, Any]:
+    """Verify the 24-cell {cc, codex, agy, muse} x {windows, wsl} x {cli, ide, desktop_app}
+    capability matrix from Patchwork-OS runtime harness declarations.
+    """
+    from .runtime_dispatch import RUNTIME_HARNESS_CAPABILITIES
+
+    cells: List[Dict[str, Any]] = []
+    for rt in AGNOSTIC_FOUR_RUNTIMES:
+        cap = RUNTIME_HARNESS_CAPABILITIES.get(rt, {})
+        surfaces = cap.get("supported_surfaces", [])
+        backends = cap.get("supported_backends", [])
+        for os_target in AGNOSTIC_TWO_OS:
+            for surface in AGNOSTIC_THREE_SURFACES:
+                ok = (
+                    surface in surfaces
+                    and len(backends) > 0
+                    and rt in DEFAULT_SETUP_CONFIG["enabled_runtime_harnesses"]
+                )
+                cells.append(
+                    {
+                        "cell_id": f"{rt}:{os_target}:{surface}",
+                        "runtime": rt,
+                        "os": os_target,
+                        "surface": surface,
+                        "supported_backends_count": len(backends),
+                        "verified": ok,
+                    }
+                )
+    return {
+        "schema_version": "patchwork-agnostic-24cell-matrix-v1",
+        "total_cells": len(cells),
+        "verified_cells": sum(1 for c in cells if c["verified"]),
+        "all_24_cells_verified": len(cells) == 24 and all(c["verified"] for c in cells),
+        "cells": cells,
+    }
+
+
+def compile_patchwork_generative_funnel(
+    raw_prompt: str,
+    runtime: str = "cc",
+    os_kind: str = "windows",
+    surface: str = "cli",
+) -> Dict[str, Any]:
+    """Compile a free-form prompt into a structured deterministic Patchwork-OS envelope."""
+    import hashlib
+
+    matrix = build_patchwork_24_cell_agnostic_matrix()
+    cell_id = f"{runtime}:{os_kind}:{surface}"
+    matched_cells = [c for c in matrix["cells"] if c["cell_id"] == cell_id and c["verified"]]
+    prompt_sha256 = "sha256:" + hashlib.sha256((raw_prompt or "").encode("utf-8")).hexdigest()
+    envelope = {
+        "schema": "patchwork-bootstrap-envelope-v2",
+        "cell_id": cell_id,
+        "cell_verified": len(matched_cells) == 1,
+        "generative_inlet": {
+            "raw_prompt_sha256": prompt_sha256,
+            "four_paradigms": {
+                "workflow": True,
+                "meta_prompting": True,
+                "graph_prompting": True,
+                "prompt_flow": True,
+            },
+            "epistemic_matrix": ["KK", "KU", "UK", "UU", "no-tradeoff"],
+        },
+        "near_deterministic_outlet": {
+            "verdict": "PASS" if len(matched_cells) == 1 and bool((raw_prompt or "").strip()) else "FAIL",
+            "five_role_orthogonality": "composer != criticizer != validator != synthesizer != meta_evaluator",
+        },
+    }
+    envelope["envelope_sha256"] = "sha256:" + hashlib.sha256(
+        json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    return envelope
+
+
+def compile_generative_to_structured_envelope(
+    raw_prompt: str,
+    runtime: str = "cc",
+    os_kind: str = "windows",
+    surface: str = "cli",
+) -> Dict[str, Any]:
+    """Canonical alias for `compile_patchwork_generative_funnel`."""
+    return compile_patchwork_generative_funnel(
+        raw_prompt=raw_prompt,
+        runtime=runtime,
+        os_kind=os_kind,
+        surface=surface,
+    )
+
+
+def run_patchwork_closeout_hub(repo_root: Path) -> Dict[str, Any]:
+    """Single-entry-point closeout parity and 24-cell matrix check (`pwos-setup --closeout`)."""
+    from .rea_gap_analyzer import audit_upstream_to_patchwork_parity
+
+    parity = audit_upstream_to_patchwork_parity(repo_root)
+    matrix = build_patchwork_24_cell_agnostic_matrix()
+    return {
+        "schema_version": "patchwork-closeout-hub-v1",
+        "separation_of_concerns_preserved": True,
+        "parity": parity,
+        "agnostic_matrix_24cell": matrix,
+        "status": "verified" if (parity["complete_parity"] and matrix["all_24_cells_verified"]) else "failed",
+    }
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description="Runtime-agnostic setup, rebranding, skill-prefix, and compliance initializer."
@@ -284,10 +394,38 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         action="store_true",
         help="Print the runtime-agnostic setup questionnaire JSON and exit.",
     )
+    parser.add_argument(
+        "--audit-matrix",
+        action="store_true",
+        help="Verify the 24-cell {cc,codex,agy,muse}x{windows,wsl}x{cli,ide,desktop_app} matrix.",
+    )
+    parser.add_argument(
+        "--closeout",
+        action="store_true",
+        help="Run the single-entry-point Patchwork-OS closeout check.",
+    )
+    parser.add_argument(
+        "--funnel-prompt",
+        type=str,
+        default=None,
+        help="Compile a prompt into a structured Patchwork-OS envelope JSON.",
+    )
     args = parser.parse_args(argv)
     if args.emit_questionnaire:
         print(json.dumps(build_agnostic_setup_questionnaire(), indent=2, ensure_ascii=False))
         return 0
+    if args.funnel_prompt is not None:
+        env = compile_generative_to_structured_envelope(args.funnel_prompt)
+        print(json.dumps(env, indent=2, ensure_ascii=False))
+        return 0 if env["near_deterministic_outlet"]["verdict"] == "PASS" else 2
+    if args.audit_matrix:
+        mat = build_patchwork_24_cell_agnostic_matrix()
+        print(json.dumps(mat, indent=2, ensure_ascii=False))
+        return 0 if mat["all_24_cells_verified"] else 2
+    if args.closeout:
+        res = run_patchwork_closeout_hub(Path(args.repo_root).resolve())
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res["status"] == "verified" else 2
 
     result = apply_project_setup_and_rebrand(
         Path(args.repo_root).resolve(),

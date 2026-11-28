@@ -1,6 +1,6 @@
 ---
-name: pwos-fable-mode
-alias: fable-mode
+name: pwos-evidence-gates
+alias: evidence-gates
 description: "Use when a nontrivial workflow, CLI, architecture, or multi-agent leg requires the 6-gate evidence-grounded wrapper with 3xPR, FRR, KK/KU/UK/UU, no-tradeoff invariants, and enforced template Edit."
 category: governance-and-verification
 tier: tier-2-methodology-shim
@@ -10,7 +10,7 @@ paradigms:
 license: Apache-2.0
 ---
 
-# Fable Mode Skeleton Procedure
+# Evidence Gates Skeleton Procedure
 
 ## Overview
 

@@ -103,13 +103,44 @@ The repository's `.claude/settings.json` is intentionally empty. Existing status
 
 ITAR status, company authorization, upstream license clearance, complete isolation and authenticated/signed dispatch are unverified. Task/prompt hashes are integrity descriptors, not signatures or authorization.
 
+## Breaking Change Notice (Skill Rename)
+
+- The core evidence-gate skeleton procedure was renamed to **`pwos-evidence-gates`** (short alias `evidence-gates`) with **zero public compatibility alias** (clean-room policy). Update any callers or configs referencing the previous name.
+
+## Bounded ambition brief (optional, explicit invocation)
+
+The skill catalog ships **40 core** skeleton procedures plus **1 optional** explicit-invocation procedure (`pwos-ambition`).
+
+`pwos ambition` turns a task file you wrote into one reviewable JSON brief. It is opt-in: no other command invokes it, and it adds no hook, background process or permission. It reads only the files the task declares, prints one line of JSON to stdout and exits. It creates no workspace and does not construct or launch any runtime backend.
+
+~~~text
+pwos --root /path/to/evidence-root ambition --task task.json
+python -m patchwork_os.ambition --root /path/to/evidence-root --task task.json
+~~~
+
+Both forms print byte-identical output. `--task` is a path inside the evidence root. For optional pinned-source observation, supply both `--upstream-skill` and `--upstream-license` as paths inside the root; they must match the recorded upstream bytes, and an absent pair reports `not_run`, which is not evidence that the upstream skill was adopted.
+
+The task file has `schema_version` 1, `task_id`, `goal`, `scope.inputs` and `scope.outputs`, exactly three `alternatives` with distinct `altitude`, `depth` and `range` dimensions (each with `id`, `dimension`, `proposal`, `criterion`, `method` and `evidence` entries of `{path, sha256}`), and `sensor.verdict` (`clear`, `ambiguous` or `unknown`) with a `reason`. An optional `selection` is only a caller proposal. List every evidence path in `scope.inputs`; digests are lowercase hexadecimal without a prefix. Gather workflow and graph evidence first, run the brief, then ask an independent judge: see [`skills/pwos-ambition/SKILL.md`](skills/pwos-ambition/SKILL.md).
+
+Exit 0 means a `draft` or `needs_review` brief, not that the task passed. Invalid schema, stale bytes, a path outside the root and a mismatched judge receipt or upstream pin exit 2 with a `{"status":"refused","reason":...}` line. An ambiguous or unknown sensor state, missing option evidence or a reported judge failure withdraws the proposed selection and escalates to the main model.
+
+Honest limits:
+
+- It does not generate proposals; the caller supplies all three alternatives.
+- It does not authenticate the judge: a hash-matched receipt is reported as `reported_pass` or `reported_fail`, and different `reviewer` and `composer` strings do not prove different people or processes.
+- It does not execute a local model; the sensor verdict is caller supplied.
+- It does not enforce runtime permissions. Containment checks declared file references; it is not a sandbox, an access log or a filesystem snapshot, and a hash match attests bytes at read time only.
+- It does not run the task. Roundtrip, runtime acceptance and learning acceptance stay `not_run` until separately observed.
+
+Attribution: the altitude, depth and range framing follows [RoboNuggets/be-ambitious](https://github.com/robonuggets/be-ambitious) at commit `dc116a3ebd8cf772e4d0930626f67369bd60399d`; the upstream framework credits Felix Rieseberg. The upstream skill and its license are separate and unchanged, and this repository reproduces neither. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
 ## 1. Repository Document Topology
 
 ```mermaid
 flowchart TD
-  H["Hub Index (knowledge/index.md)"] --> R["Raw Layer (raw/source-manifest.md)"]
-  H --> W["Wiki Layer (wiki/patchwork-os-architecture.md)"]
-  H --> L["Rules Layer (rules/patchwork-os-contract.md)"]
+  H["Hub (knowledge/index.md)"] --> R["Raw (raw/source-manifest.md)"]
+  H --> W["Wiki (wiki/patchwork-os-architecture.md)"]
+  H --> L["Rules (rules/patchwork-os-contract.md)"]
   R --> G["AST Graph Design References"]
   W --> P["Prompt-Flow Design References"]
   L --> T["Escalation Contract References"]
@@ -156,7 +187,7 @@ The repository contains 40 Markdown procedure skeletons under the `pwos-*` names
 - [`skills/pwos-systematic-debugging/SKILL.md`](skills/pwos-systematic-debugging/SKILL.md) - 7-phase ledger-first read-only root-cause analysis and mutation debugging
 - [`skills/pwos-tdd/SKILL.md`](skills/pwos-tdd/SKILL.md) - 9-step hand-compose, register-early, scriptify, and run-x3 byte-parity build order
 - [`skills/pwos-stdd/SKILL.md`](skills/pwos-stdd/SKILL.md) - 3-tier role-disjoint subagent-driven development + TDD lifecycle
-- [`skills/pwos-fable-mode/SKILL.md`](skills/pwos-fable-mode/SKILL.md) - 6-gate `3xPR + FRR + KK/KU/UK/UU + no-tradeoff` execution wrapper
+- [`skills/pwos-evidence-gates/SKILL.md`](skills/pwos-evidence-gates/SKILL.md) - 6-gate `3xPR + FRR + KK/KU/UK/UU + no-tradeoff` execution wrapper
 - [`skills/pwos-wfc/SKILL.md`](skills/pwos-wfc/SKILL.md) - 5-wave `MPT:N` Multi-Persona Triage DAG orchestration
 - [`skills/pwos-rea/SKILL.md`](skills/pwos-rea/SKILL.md) - 4-stage Forward-Reverse-Roundtrip (`FRR`) reverse-engineering verification
 

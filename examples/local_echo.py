@@ -16,6 +16,7 @@ import sysconfig
 import time
 
 import patchwork_os
+from patchwork_os.skills_registry import REQUIRED_CORE_SKILLS
 
 
 def require(condition: bool, message: str) -> None:
@@ -42,9 +43,12 @@ def main() -> int:
     require(cli.is_file(), "Installed pwos entry point was not found.")
     skill_root = resources.files("patchwork_os").joinpath("resources", "skills")
     index = skill_root.joinpath("INDEX.md").read_bytes()
-    skill_count = sum(item.is_dir() and item.joinpath("SKILL.md").is_file()
-                      for item in skill_root.iterdir())
-    require(skill_count == 40, "Expected all 40 packaged procedure resources.")
+    packaged_skills = {item.name for item in skill_root.iterdir()
+                       if item.is_dir() and item.joinpath("SKILL.md").is_file()}
+    skill_count = len(packaged_skills)
+    missing_skills = set(REQUIRED_CORE_SKILLS) - packaged_skills
+    require(not missing_skills,
+            "Missing packaged procedure resources: " + ", ".join(sorted(missing_skills)))
 
     workspace.mkdir(parents=True)
     operations: list[str] = []

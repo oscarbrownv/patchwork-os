@@ -1,8 +1,10 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(graft:*)",
-      "Bash(npx graft:*)"
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(git push --force*)",
+      "Read(**/.env)",
+      "Read(**/*.pem)"
     ]
   },
   "statusLine": {
@@ -14,5 +16,9 @@
   "subagentStatusLine": {
     "type": "command",
     "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/helpers/graft-statusline.cjs\""
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false
   }
 }

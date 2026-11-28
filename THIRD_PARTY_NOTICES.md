@@ -19,6 +19,9 @@ On 2026-11-03 this repository was compared with the default branch of each upstr
 | [`johnfkoo951/cmds-llm-wiki`](https://github.com/johnfkoo951/cmds-llm-wiki) | No license file published | Design concept only: the three-layer `raw/`, `wiki/`, `rules/` Markdown layout. No code or text is copied. |
 | [`nateherkai/AIS-OS`](https://github.com/nateherkai/AIS-OS) | MIT (LICENSE file text; the GitHub API reports NOASSERTION) | Design concept: role-separated prompt-flow routing |
 | [`Leonxlnx/unlazy`](https://github.com/Leonxlnx/unlazy) | MIT (GitHub license API) | Design concept: placeholder-first lazy context hydration |
+| [`RoboNuggets/be-ambitious`](https://github.com/robonuggets/be-ambitious) | MIT, as recorded with the pin; not re-observed on 2026-11-03 | Design concept: the altitude, depth and range framing of a bounded ambition brief; the upstream framework credits Felix Rieseberg. Pinned at commit `dc116a3ebd8cf772e4d0930626f67369bd60399d`. No upstream text or code is copied. |
+
+The `RoboNuggets/be-ambitious` row was added after the 2026-11-03 comparison above and was not part of it. The optional `--upstream-skill` and `--upstream-license` flags of `pwos ambition` compare caller-supplied files with two recorded SHA-256 values. The upstream files are not included here, and the license that accompanies them stays with them.
 
 ## Included third-party code
 

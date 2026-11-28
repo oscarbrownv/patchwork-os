@@ -341,7 +341,7 @@ def test_build_vla_wfc_mpt_hub_spoke_map_links_vla_personas_skills_and_memory() 
     assert matrix["seshat-evidence-curator"]["recommended_models_by_runtime"]["cc"] == "sonnet"
     assert matrix["hanuman-delivery-witness"]["recommended_models_by_runtime"]["cc"] == "sonnet"
     assert "knowledge/wiki/patchwork-os-architecture.md" in (
-        hub_map["hub_spoke_interlinks"]["memory_vault_spokes"]
+        hub_map["hub_spoke_interlinks"]["knowledge_spokes"]
     )
     assert "skills/pwos-persona-agent/SKILL.md" in (
         hub_map["hub_spoke_interlinks"]["patchwork_os_generalized_skills"]
@@ -351,6 +351,17 @@ def test_build_vla_wfc_mpt_hub_spoke_map_links_vla_personas_skills_and_memory() 
     )
     assert len(hub_map["orchestrator_session_routing_table"]) == 10
 
+
+
+def test_public_map_follows_registered_skill_additions(monkeypatch) -> None:
+    from patchwork_os import skills_registry
+    from patchwork_os.hub_spoke_gate import build_vla_wfc_mpt_hub_spoke_map
+
+    added = "pwos-registry-probe"
+    monkeypatch.setattr(skills_registry, "REGISTERED_SKILLS",
+                        (*skills_registry.REGISTERED_SKILLS, added))
+    links = build_vla_wfc_mpt_hub_spoke_map()["hub_spoke_interlinks"]
+    assert f"skills/{added}/SKILL.md" in links["patchwork_os_generalized_skills"]
 
 
 def test_public_map_references_only_repository_contained_files() -> None:

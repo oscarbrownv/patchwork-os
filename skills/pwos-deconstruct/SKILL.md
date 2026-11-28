@@ -62,4 +62,4 @@ Evaluate at least three independent candidate approaches (plus genuine hybrids w
 ## Hard Boundaries
 
 - Never claim a universal no-tradeoff outcome that hides operational friction.
-- Escalate to [pwos-fable-mode](../pwos-fable-mode/SKILL.md) when transitioning from recommendation to artifact mutation.
+- Escalate to [pwos-evidence-gates](../pwos-evidence-gates/SKILL.md) when transitioning from recommendation to artifact mutation.

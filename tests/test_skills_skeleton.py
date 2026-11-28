@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from patchwork_os.skills_registry import (
+    OPTIONAL_SKILLS,
     REQUIRED_CORE_SKILLS,
     SKILL_NAMESPACE_PREFIX,
     parse_skill_skeleton,
@@ -19,11 +20,15 @@ def test_all_forty_generalized_skill_skeletons_present_and_valid() -> None:
 
     assert report["valid"] is True
     assert report["index_present"] is True
+    registered = REQUIRED_CORE_SKILLS + OPTIONAL_SKILLS
     assert report["missing_core_skills"] == []
+    assert report["missing_optional_skills"] == []
     assert report["invalid_skills"] == []
-    assert report["skill_count"] == len(REQUIRED_CORE_SKILLS) == 40
+    assert len(REQUIRED_CORE_SKILLS) == 40
+    assert report["skill_count"] == len(registered) == 41
+    assert not (set(OPTIONAL_SKILLS) & set(REQUIRED_CORE_SKILLS))
 
-    for skill_name in REQUIRED_CORE_SKILLS:
+    for skill_name in registered:
         assert skill_name.startswith(SKILL_NAMESPACE_PREFIX)
         short_alias = skill_name.removeprefix(SKILL_NAMESPACE_PREFIX)
         assert resolve_skill_id(skill_name) == skill_name

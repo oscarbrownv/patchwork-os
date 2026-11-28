@@ -1276,9 +1276,11 @@ def build_vla_wfc_mpt_hub_spoke_map(
     Optional registry, seat-tier and workflow inputs supply caller-owned data.
     Model labels and procedure pointers do not establish native integration or
     measured provider capabilities. Links name related public skeleton procedures,
-    not feature-equivalent replacements for external tooling. Legacy memory_vault_* keys refer to the
+    not feature-equivalent replacements for external tooling. The knowledge_hub and knowledge_spokes keys refer to the
     local knowledge documents included in this repository.
     """
+    from .skills_registry import REGISTERED_SKILLS
+
     registry_data: Dict[str, Any] = {}
     if registry_path is not None and registry_path.is_file():
         try:
@@ -1347,7 +1349,7 @@ def build_vla_wfc_mpt_hub_spoke_map(
         ("mimir-synthesizer", "synthesizer", "synthesis", 3, "synthesizing_and_orchestrating", "synthesizer", ["pwos-wfc","pwos-stdd"]),
         ("jaya-vijaya-evidence-validator", "validator", "final-validation", 4, "meta_evaluating", "meta_evaluator", ["pwos-harness-audit","pwos-tdd"]),
         ("hanuman-delivery-witness", "witness", "delivery-witness", 4, "meta_evaluating", "meta_evaluator", ["pwos-session-lifecycle","pwos-deploy-cli"]),
-        ("sovereign-orchestrator", "main", "authority", 4, "meta_evaluating", "meta_evaluator", ["pwos-crucible","pwos-fable-mode","pwos-wfc"]),
+        ("sovereign-orchestrator", "main", "authority", 4, "meta_evaluating", "meta_evaluator", ["pwos-crucible","pwos-evidence-gates","pwos-wfc"]),
     ]
 
     wfc_task_kinds = wfc_policy.get("task_kinds", {})
@@ -1412,70 +1414,34 @@ def build_vla_wfc_mpt_hub_spoke_map(
         ),
         "wfc_mpt_persona_skill_matrix": persona_matrix,
         "hub_spoke_interlinks": {
-            "memory_vault_hub": [
+            "knowledge_hub": [
                 "knowledge/index.md",
                 "knowledge/raw/source-manifest.md",
             ],
-            "memory_vault_spokes": [
+            "knowledge_spokes": [
                 "knowledge/wiki/patchwork-os-architecture.md",
                 "knowledge/rules/patchwork-os-contract.md",
             ],
             "patchwork_os_generalized_skills": [
-                "skills/pwos-browser-vla/SKILL.md",
-                "skills/pwos-crucible/SKILL.md",
-                "skills/pwos-deconstruct/SKILL.md",
-                "skills/pwos-deploy-cli/SKILL.md",
-                "skills/pwos-fable-mode/SKILL.md",
-                "skills/pwos-grilling/SKILL.md",
-                "skills/pwos-harness-audit/SKILL.md",
-                "skills/pwos-mcp-bridge/SKILL.md",
-                "skills/pwos-persona-agent/SKILL.md",
-                "skills/pwos-quarry/SKILL.md",
-                "skills/pwos-rea/SKILL.md",
-                "skills/pwos-runtime-dispatch/SKILL.md",
-                "skills/pwos-session-lifecycle/SKILL.md",
-                "skills/pwos-setup/SKILL.md",
-                "skills/pwos-stdd/SKILL.md",
-                "skills/pwos-systematic-debugging/SKILL.md",
-                "skills/pwos-tdd/SKILL.md",
-                "skills/pwos-terminal-messaging/SKILL.md",
-                "skills/pwos-wfc/SKILL.md",
-                "skills/pwos-artifact-forensics/SKILL.md",
-                "skills/pwos-branch-convergence/SKILL.md",
-                "skills/pwos-browser-bridge/SKILL.md",
-                "skills/pwos-change-review/SKILL.md",
-                "skills/pwos-code-atlas/SKILL.md",
-                "skills/pwos-completion-check/SKILL.md",
-                "skills/pwos-delivery-line/SKILL.md",
-                "skills/pwos-design-dialogue/SKILL.md",
-                "skills/pwos-evidence-ledger/SKILL.md",
-                "skills/pwos-experience-loop/SKILL.md",
-                "skills/pwos-local-sensor/SKILL.md",
-                "skills/pwos-memory-hub/SKILL.md",
-                "skills/pwos-parallel-work/SKILL.md",
-                "skills/pwos-plan-authoring/SKILL.md",
-                "skills/pwos-plan-convergence/SKILL.md",
-                "skills/pwos-plan-execution/SKILL.md",
-                "skills/pwos-role-catalog/SKILL.md",
-                "skills/pwos-runtime-ports/SKILL.md",
-                "skills/pwos-session-ownership/SKILL.md",
-                "skills/pwos-skill-authoring/SKILL.md",
-                "skills/pwos-workflow-router/SKILL.md",
-            ],
-            "governing_skills": [
-                "skills/pwos-browser-vla/SKILL.md",
-                "skills/pwos-wfc/SKILL.md",
-                "skills/pwos-deploy-cli/SKILL.md",
-                "skills/pwos-persona-agent/SKILL.md",
-                "skills/pwos-quarry/SKILL.md",
-                "skills/pwos-harness-audit/SKILL.md",
-            ],
-            "orchestrators": [
-                "src/patchwork_os/hub_spoke_gate.py",
-                "src/patchwork_os/persona_setup.py",
-                "src/patchwork_os/deploy_cli.py",
-                "src/patchwork_os/runtime_dispatch.py",
-                "src/patchwork_os/session_lifecycle.py",
+                f"skills/{skill_id}/SKILL.md"
+                for skill_id in sorted(REGISTERED_SKILLS)
             ],
         },
     }
+
+
+def compile_generative_to_structured_envelope(
+    raw_prompt: str,
+    runtime: str = "cc",
+    os_kind: str = "windows",
+    surface: str = "cli",
+) -> Dict[str, Any]:
+    """Compile a free-form prompt into a structured deterministic Patchwork-OS envelope."""
+    from .setup_init import compile_patchwork_generative_funnel
+
+    return compile_patchwork_generative_funnel(
+        raw_prompt=raw_prompt,
+        runtime=runtime,
+        os_kind=os_kind,
+        surface=surface,
+    )

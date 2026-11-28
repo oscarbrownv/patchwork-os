@@ -4,6 +4,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from . import ambition
 from .runtime_backend import LocalRuntimeBackend, RuntimeErrorDetail, RUNTIMES, initialize_workspace
 
 
@@ -32,7 +33,13 @@ def main(argv=None):
     hook = commands.add_parser('hook')
     hook.add_argument('action', choices=['run'])
     hook.add_argument('--input', type=Path, required=True)
+    ambition.add_arguments(commands.add_parser('ambition', description=ambition.__doc__))
     args = parser.parse_args(argv)
+    if args.command == 'ambition':
+        # A brief reads only the files its task declares: no workspace, provider or backend is created.
+        code, line = ambition.execute(args.root, args.task, args.upstream_skill, args.upstream_license)
+        ambition.emit(line)
+        return code
     try:
         if args.command == 'init':
             result = initialize_workspace(args.root)

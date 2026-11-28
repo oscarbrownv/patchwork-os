@@ -7,6 +7,9 @@ behavior, secret hygiene, provider availability, compliance or isolation.
 
 from __future__ import annotations
 
+import importlib.util
+import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -75,7 +78,7 @@ UPSTREAM_TO_PATCHWORK_12_PILLARS: tuple[Dict[str, str], ...] = (
         "pillar_id": "P11_NEAR_DETERMINISTIC_ESCALATION_LADDER",
         "patchwork_source": "Deterministic checks and bounded escalation planning",
         "patchwork_module": "src/patchwork_os/ladder.py",
-        "patchwork_skill": "skills/pwos-fable-mode/SKILL.md",
+        "patchwork_skill": "skills/pwos-evidence-gates/SKILL.md",
     },
     {
         "pillar_id": "P12_REVERSE_ENGINEERING_ANYTHING_REA",
@@ -86,17 +89,56 @@ UPSTREAM_TO_PATCHWORK_12_PILLARS: tuple[Dict[str, str], ...] = (
 )
 
 
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _load_satellite_lock_skills(lock_path: Path) -> Dict[str, str]:
+    try:
+        payload = json.loads(lock_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    skills = payload.get("skills")
+    if not isinstance(skills, list):
+        return {}
+    indexed: Dict[str, str] = {}
+    for item in skills:
+        if not isinstance(item, dict):
+            continue
+        sid = item.get("id")
+        sha = item.get("sha256")
+        if isinstance(sid, str) and isinstance(sha, str) and _SHA256_HEX_RE.fullmatch(sha):
+            indexed[sid] = sha
+    return indexed
+
+
 def audit_upstream_to_patchwork_parity(patchwork_root: Path) -> Dict[str, Any]:
-    """Check the declared module and skill paths for each architecture category."""
+    """Check the declared module and skill paths for each architecture category.
+
+    Supports both a full upstream Patchwork-OS checkout (`src/` + `skills/`)
+    and a thin-contract satellite projection (`satellite.lock.json` paired with
+    an installed `patchwork_os` package).
+    """
+    from .setup_init import build_patchwork_24_cell_agnostic_matrix
+
     root = patchwork_root.resolve()
+    lock_path = root / "satellite.lock.json"
+    thin_lock_mode = lock_path.is_file() and not (root / "src").is_dir()
+    lock_skills = _load_satellite_lock_skills(lock_path) if thin_lock_mode else {}
+
     missing: List[str] = []
     verified_pillars: List[Dict[str, Any]] = []
 
     for pillar in UPSTREAM_TO_PATCHWORK_12_PILLARS:
-        mod_path = root / pillar["patchwork_module"]
-        skill_path = root / pillar["patchwork_skill"]
-        mod_ok = mod_path.is_file()
-        skill_ok = skill_path.is_file()
+        if thin_lock_mode:
+            mod_stem = Path(pillar["patchwork_module"]).stem
+            mod_ok = importlib.util.find_spec(f"patchwork_os.{mod_stem}") is not None
+            skill_id = Path(pillar["patchwork_skill"]).parent.name
+            skill_ok = skill_id in lock_skills
+        else:
+            mod_path = root / pillar["patchwork_module"]
+            skill_path = root / pillar["patchwork_skill"]
+            mod_ok = mod_path.is_file()
+            skill_ok = skill_path.is_file()
         if not mod_ok:
             missing.append(f"MISSING_MODULE:{pillar['patchwork_module']}")
         if not skill_ok:
@@ -109,11 +151,14 @@ def audit_upstream_to_patchwork_parity(patchwork_root: Path) -> Dict[str, Any]:
             }
         )
 
+    matrix = build_patchwork_24_cell_agnostic_matrix()
     return {
         "schema_version": "patchwork-rea-parity-audit-v1",
+        "audit_mode": "thin_satellite_lock" if thin_lock_mode else "upstream_repo",
         "patchwork_root": root.as_posix(),
         "pillar_count": len(UPSTREAM_TO_PATCHWORK_12_PILLARS),
         "complete_parity": len(missing) == 0,
+        "agnostic_24_cell_verified": matrix["all_24_cells_verified"],
         "missing_items": missing,
         "pillars": verified_pillars,
     }

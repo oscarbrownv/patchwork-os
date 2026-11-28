@@ -19,7 +19,7 @@ REQUIRED_CORE_SKILLS: tuple[str, ...] = (
     "pwos-systematic-debugging",
     "pwos-tdd",
     "pwos-stdd",
-    "pwos-fable-mode",
+    "pwos-evidence-gates",
     "pwos-wfc",
     "pwos-runtime-dispatch",
     "pwos-deploy-cli",
@@ -52,16 +52,24 @@ REQUIRED_CORE_SKILLS: tuple[str, ...] = (
     "pwos-workflow-router",
 )
 
+# Explicit-invocation procedures: registered and validated when present, but never a
+# setup prerequisite, so the core set above keeps its meaning.
+OPTIONAL_SKILLS: tuple[str, ...] = (
+    "pwos-ambition",
+)
+
+REGISTERED_SKILLS: tuple[str, ...] = REQUIRED_CORE_SKILLS + OPTIONAL_SKILLS
+
 SKILL_SHORT_ALIASES: dict[str, str] = {
     skill_id.removeprefix(SKILL_NAMESPACE_PREFIX): skill_id
-    for skill_id in REQUIRED_CORE_SKILLS
+    for skill_id in REGISTERED_SKILLS
 }
 
 
 def resolve_skill_id(name: str) -> str:
     """Resolve a canonical `pwos-*` skill ID or short alias (`grilling` -> `pwos-grilling`)."""
     cleaned = name.strip().lstrip("/$")
-    if cleaned in REQUIRED_CORE_SKILLS:
+    if cleaned in REGISTERED_SKILLS:
         return cleaned
     if cleaned in SKILL_SHORT_ALIASES:
         return SKILL_SHORT_ALIASES[cleaned]
@@ -162,6 +170,7 @@ def validate_skills_directory(skills_root: Path) -> dict[str, Any]:
             discovered[skill_md.parent.name] = info
 
     missing_core = [name for name in REQUIRED_CORE_SKILLS if name not in discovered]
+    missing_optional = [name for name in OPTIONAL_SKILLS if name not in discovered]
     invalid_skills = [name for name, info in discovered.items() if not info["valid"]]
 
     return {
@@ -169,7 +178,9 @@ def validate_skills_directory(skills_root: Path) -> dict[str, Any]:
         "index_present": index_path.is_file(),
         "skill_count": len(discovered),
         "required_core_skills": list(REQUIRED_CORE_SKILLS),
+        "optional_skills": list(OPTIONAL_SKILLS),
         "missing_core_skills": missing_core,
+        "missing_optional_skills": missing_optional,
         "invalid_skills": invalid_skills,
         "skills": discovered,
     }
